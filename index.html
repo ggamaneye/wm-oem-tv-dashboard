@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Check_WM OEM - TV Dashboard</title>
+<meta name="claude:search" content="Dark control-chart dashboard for a washing machine OEM line, built to fill a TV screen. Tabs show X-Bar, R-Bar and Z value charts for coupling, wash motor, pulsator and PP band, a dry oven temperature page, and a fool-proofing OK/NG matrix. It rotates through the pages automatically and can be driven with arrow keys. Similar to a Looker Studio quality report.">
+<style>
+:root{--bg:#17181b;--panel:#202124;--card:#2a2b31;--line:#3b3d45;--green:#22e04a;--mint:#5ef0c0;--text:#f1f3f4;--mut:#9aa0a6;--amber:#f5b942;--red:#ff5d5d;--blue:#4d9bf5;--navy:#0b1a33}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:"Segoe UI","Noto Sans KR","Malgun Gothic",Roboto,Arial,sans-serif;color:var(--text)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;display:flex;background:var(--panel)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<style>
+#nav{width:300px;flex:none;height:100%;background:#2a2d3a;display:flex;flex-direction:column;padding:26px 0 16px}
+#nav .brand{padding:0 26px 22px;font-size:22px;color:#cfd3dc;font-weight:600;letter-spacing:.2px}
+#nav .brand small{display:block;font-size:15px;color:#8a90a0;font-weight:400;margin-top:4px}
+#nav button{all:unset;cursor:pointer;display:block;padding:0 26px;height:56px;line-height:56px;font-size:23px;color:#e8eaed;border-radius:0 30px 30px 0;margin-right:14px;white-space:nowrap}
+#nav button.on{background:#36456a;color:#7fb4ff;font-weight:600}
+#nav button.sub{color:#b9bfcb}
+#nav .sp{flex:1}
+#nav .tools{padding:0 26px;display:flex;flex-direction:column;gap:10px}
+#nav .tools button{all:unset;cursor:pointer;height:46px;line-height:46px;border:1px solid #4a5068;border-radius:23px;text-align:center;font-size:19px;color:#cfd3dc;padding:0}
+#nav .tools button.act{background:#1f6d3a;border-color:#2ea35a;color:#fff}
+#clock{font-size:34px;font-weight:300;color:#e8eaed;padding:10px 26px 0}
+#clock small{display:block;font-size:16px;color:#8a90a0;margin-top:2px}
+#main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;background:var(--bg);padding:14px 22px 0 22px}
+#page{flex:1;background:#1f2023;border:1px solid #2d2f35;display:flex;flex-direction:column;min-height:0}
+.hd{height:84px;background:#454648;display:flex;align-items:center;justify-content:space-between;padding:0 40px;flex:none}
+.hd h1{font-size:44px;font-weight:400;letter-spacing:.3px}
+.hd span{font-size:40px;font-weight:400}
+.bd{flex:1;padding:6px 32px 0;min-height:0;display:flex;flex-direction:column}
+.ct{font-size:26px;margin:6px 0 2px 4px;color:#fff}
+.card{background:#2a2b31;border:1px solid #44464e;border-radius:3px;height:var(--h);overflow:hidden}
+.ai{display:flex;gap:18px;margin:12px 0 0;flex:none;height:112px;align-items:stretch}
+.ai .logo{width:112px;background:#fff;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.ai .msg{flex:1;display:flex;flex-direction:column}
+.ai .msg .t{background:#24303a;color:var(--mint);font-size:34px;font-weight:700;padding:0 8px;height:50px;line-height:50px}
+.ai .msg .m{flex:1;background:var(--navy);font-size:34px;padding:0 10px;display:flex;align-items:center;gap:12px;color:#25e04e}
+.ai .msg .m.warn{color:var(--amber)}
+.ai .msg .m.ng{color:var(--red)}
+.ft{height:44px;font-size:15px;color:#8c9097;display:flex;align-items:center;gap:18px;padding:0 4px;flex:none}
+.pill{border-radius:11px;padding:1px 10px;font-size:14px;font-weight:600}
+.pill.live{background:#1f6d3a;color:#fff}.pill.snap{background:#6b5a1d;color:#ffe9a0}
+table{border-collapse:collapse;width:100%}
+.tw{background:#2a2b31;border:1px solid #44464e;margin-top:14px;padding:0}
+th,td{font-size:23px;padding:0 14px;height:38px;text-align:center;border-bottom:1px solid #3b3d45;white-space:nowrap}
+th{color:#cfd3dc;font-weight:600;background:#2f3138;height:46px}
+td.l,th.l{text-align:left}
+td.ok{color:#43e86a}td.ng{color:#fff;background:#b3261e;font-weight:700}td.na{color:#777}
+tr:nth-child(even) td{background:#26272c}
+tr:nth-child(even) td.ng{background:#b3261e}
+.fpn{width:70px}
+</style>
+<div id="nav"></div>
+<div id="main"><div id="page"></div><div class="ft" id="ft"></div></div>
+</div>
+<script>
+/* ===== Source sheet (live sync only works if the sheet is shared "Anyone with the link: Viewer" and this file is opened outside a sandboxed frame) ===== */
+const SHEET_ID='1sPZasPfFrJM6Nx4WLjuq3kwS1e6CmaWHHD_Dw8wpYO0';
+const SNAP={"coupling":[{"date":"2026-11-18","n":1,"avg":67.9,"rng":0.7,"zlt":4.92,"zst":6.98,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.2,67.5,67.5,68.1,67.6]},{"date":"2026-11-19","n":1,"avg":68.0,"rng":0.9,"zlt":4.68,"zst":5.17,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.8,68.3,68.4,67.5,68.4]},{"date":"2026-11-21","n":1,"avg":67.9,"rng":0.9,"zlt":4.92,"zst":5.43,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.1,67.8,67.5,68.4,67.5]},{"date":"2026-11-23","n":1,"avg":67.9,"rng":0.8,"zlt":4.92,"zst":6.11,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.1,67.6,68.3,67.5,68.2]},{"date":"2026-11-24","n":1,"avg":68.2,"rng":1.1,"zlt":4.21,"zst":3.81,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.5,68.2,68.6,68.5,67.5]},{"date":"2026-11-25","n":1,"avg":67.8,"rng":1.3,"zlt":5.15,"zst":3.94,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.2,67.5,67.6,68.5,67.2]},{"date":"2026-11-26","n":1,"avg":67.8,"rng":1.3,"zlt":5.15,"zst":3.94,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.8,68.5,67.2,68.1,67.3]},{"date":"2026-11-27","n":1,"avg":67.9,"rng":1.0,"zlt":4.92,"zst":4.88,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.8,68.5,67.5,67.6,68.5]},{"date":"2026-11-28","n":1,"avg":67.8,"rng":1.3,"zlt":5.15,"zst":3.94,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.5,67.5,67.2,68.1,67.5]},{"date":"2026-12-01","n":1,"avg":68.0,"rng":1.5,"zlt":4.68,"zst":3.1,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.2,68.5,68.7,67.5,68.2]},{"date":"2026-12-02","n":1,"avg":67.8,"rng":0.9,"zlt":5.15,"zst":5.69,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.5,68.4,67.5,67.5,68.2]},{"date":"2026-12-03","n":1,"avg":68.3,"rng":0.5,"zlt":3.98,"zst":7.91,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.1,68.5,68.6,68.2,68.2]},{"date":"2026-12-04","n":1,"avg":68.4,"rng":1.2,"zlt":3.75,"zst":3.1,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.5,68.4,68.8,68.5,67.6]},{"date":"2026-12-05","n":1,"avg":68.3,"rng":0.9,"zlt":3.98,"zst":4.39,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.5,68.2,67.8,68.3,68.7]},{"date":"2026-12-07","n":1,"avg":68.2,"rng":1.2,"zlt":4.21,"zst":3.49,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.5,67.9,68.7,68.3,67.5]},{"date":"2026-12-08","n":1,"avg":68.2,"rng":1.3,"zlt":4.21,"zst":3.22,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.5,68.8,67.8,68.7,68.3]},{"date":"2026-12-09","n":1,"avg":68.1,"rng":1.3,"zlt":4.45,"zst":3.4,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[67.9,68.3,68.8,68.1,67.5]},{"date":"2026-12-10","n":1,"avg":67.5,"rng":1.7,"zlt":5.85,"zst":3.42,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.2,67.5,66.5,68.2,67.3]},{"date":"2026-12-11","n":1,"avg":67.3,"rng":3.0,"zlt":6.32,"zst":2.09,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.5,65.5,66.5,67.5,68.5]},{"date":"2026-12-12","n":1,"avg":68.4,"rng":1.3,"zlt":3.75,"zst":2.86,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.7,67.5,68.8,68.7,68.5]},{"date":"2026-12-13","n":1,"avg":68.3,"rng":1.3,"zlt":3.98,"zst":3.04,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.8,67.9,68.7,68.4,67.5]},{"date":"2026-12-14","n":1,"avg":68.2,"rng":1.2,"zlt":4.21,"zst":3.49,"j":"OK","usl":70.0,"lsl":60.0,"ucl":67.9,"lcl":62.1,"tgt":65.0,"x":[68.6,67.5,68.7,67.9,68.5]}],"motor":[{"date":"2026-11-18","n":1,"avg":10.33,"rng":3.0,"zlt":3.87,"zst":1.15,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,9.0,12.0,null]},{"date":"2026-11-19","n":1,"avg":10.33,"rng":3.0,"zlt":3.87,"zst":1.29,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,9.0,12.0,10.0]},{"date":"2026-11-21","n":1,"avg":10.5,"rng":3.0,"zlt":3.48,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,11.0,9.0,11.0,10.0]},{"date":"2026-11-23","n":1,"avg":10.5,"rng":3.0,"zlt":3.48,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,11.0,9.0,11.0]},{"date":"2026-11-24","n":1,"avg":10.33,"rng":3.0,"zlt":3.87,"zst":1.29,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[10.0,12.0,9.0,10.0,12.0]},{"date":"2026-11-25","n":1,"avg":10.5,"rng":3.0,"zlt":3.48,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,9.0,11.0,10.0,12.0]},{"date":"2026-11-26","n":1,"avg":10.5,"rng":3.0,"zlt":3.48,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[10.0,9.0,12.0,10.0,11.0]},{"date":"2026-11-27","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[11.0,12.0,10.0,12.0,10.0]},{"date":"2026-11-28","n":1,"avg":10.33,"rng":3.0,"zlt":3.87,"zst":1.29,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,12.0,9.0,10.0]},{"date":"2026-12-01","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[10.0,12.0,11.0,12.0,10.0]},{"date":"2026-12-02","n":1,"avg":11.4,"rng":2.0,"zlt":1.39,"zst":0.7,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,11.0,12.0,10.0,12.0]},{"date":"2026-12-03","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[11.0,10.0,12.0,10.0,12.0]},{"date":"2026-12-04","n":1,"avg":10.2,"rng":3.0,"zlt":4.17,"zst":1.4,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,9.0,11.0,9.0,10.0]},{"date":"2026-12-05","n":1,"avg":11.0,"rng":3.0,"zlt":2.32,"zst":0.78,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,9.0,12.0,10.0,12.0]},{"date":"2026-12-07","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[11.0,10.0,12.0,10.0,12.0]},{"date":"2026-12-08","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[11.0,10.0,12.0,10.0,12.0]},{"date":"2026-12-09","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,12.0,11.0,10.0]},{"date":"2026-12-10","n":1,"avg":9.8,"rng":2.0,"zlt":4.17,"zst":2.09,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[10.0,9.0,10.0,11.0,9.0]},{"date":"2026-12-11","n":1,"avg":10.6,"rng":2.0,"zlt":3.24,"zst":1.63,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[11.0,10.0,10.0,12.0,10.0]},{"date":"2026-12-12","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,11.0,12.0,10.0]},{"date":"2026-12-13","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,11.0,12.0,10.0]},{"date":"2026-12-14","n":1,"avg":11.0,"rng":2.0,"zlt":2.32,"zst":1.16,"j":"OK","usl":12.0,"lsl":8.0,"ucl":11.3,"lcl":8.7,"tgt":10.0,"x":[12.0,10.0,11.0,12.0,10.0]}],"pulsator":[{"date":"2026-11-18","n":1,"avg":33.75,"rng":8.0,"zlt":4.83,"zst":1.82,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[38.0,30.0,32.0,35.0,30.0]},{"date":"2026-11-19","n":1,"avg":33.0,"rng":6.0,"zlt":5.41,"zst":2.71,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[34.0,32.0,30.0,36.0,30.0]},{"date":"2026-11-21","n":1,"avg":33.25,"rng":6.0,"zlt":5.22,"zst":2.62,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,32.0,36.0,35.0,30.0]},{"date":"2026-11-23","n":1,"avg":33.4,"rng":6.0,"zlt":5.1,"zst":2.56,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[34.0,32.0,30.0,36.0,35.0]},{"date":"2026-11-24","n":1,"avg":32.75,"rng":5.0,"zlt":5.61,"zst":3.37,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,34.0,32.0,35.0,32.0]},{"date":"2026-11-25","n":1,"avg":30.0,"rng":4.0,"zlt":3.87,"zst":2.91,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,28.0,32.0,30.0,32.0]},{"date":"2026-11-26","n":1,"avg":30.0,"rng":4.0,"zlt":3.87,"zst":2.91,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,32.0,28.0,30.0,32.0]},{"date":"2026-11-27","n":1,"avg":31.5,"rng":8.0,"zlt":5.03,"zst":1.89,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,28.0,32.0,30.0,36.0]},{"date":"2026-11-28","n":1,"avg":33.0,"rng":6.0,"zlt":5.41,"zst":2.71,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[36.0,32.0,30.0,34.0,32.0]},{"date":"2026-12-01","n":1,"avg":33.2,"rng":6.0,"zlt":5.26,"zst":2.64,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[36.0,32.0,30.0,36.0,32.0]},{"date":"2026-12-02","n":1,"avg":33.0,"rng":8.0,"zlt":5.41,"zst":2.04,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[36.0,28.0,30.0,36.0,35.0]},{"date":"2026-12-03","n":1,"avg":30.8,"rng":6.0,"zlt":4.49,"zst":2.25,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[32.0,30.0,28.0,30.0,34.0]},{"date":"2026-12-04","n":1,"avg":33.2,"rng":6.0,"zlt":5.26,"zst":2.64,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,36.0,32.0,32.0,36.0]},{"date":"2026-12-05","n":1,"avg":31.6,"rng":4.0,"zlt":5.1,"zst":3.84,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,32.0,34.0,30.0,32.0]},{"date":"2026-12-07","n":1,"avg":32.6,"rng":5.0,"zlt":5.72,"zst":3.44,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[35.0,32.0,34.0,30.0,32.0]},{"date":"2026-12-08","n":1,"avg":32.0,"rng":10.0,"zlt":5.41,"zst":1.63,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[38.0,34.0,30.0,28.0,30.0]},{"date":"2026-12-09","n":1,"avg":30.8,"rng":6.0,"zlt":4.49,"zst":2.25,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,32.0,28.0,34.0,30.0]},{"date":"2026-12-10","n":1,"avg":31.8,"rng":6.0,"zlt":5.26,"zst":2.64,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[32.0,30.0,35.0,29.0,33.0]},{"date":"2026-12-11","n":1,"avg":32.0,"rng":5.0,"zlt":5.41,"zst":3.26,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[32.0,30.0,33.0,35.0,30.0]},{"date":"2026-12-12","n":1,"avg":32.4,"rng":6.0,"zlt":5.72,"zst":2.87,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[30.0,32.0,34.0,30.0,36.0]},{"date":"2026-12-13","n":1,"avg":31.6,"rng":6.0,"zlt":5.1,"zst":2.56,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[34.0,30.0,28.0,32.0,34.0]},{"date":"2026-12-14","n":1,"avg":33.6,"rng":6.0,"zlt":4.95,"zst":2.48,"j":"OK","usl":40.0,"lsl":25.0,"ucl":37.38,"lcl":27.62,"tgt":32.5,"x":[36.0,30.0,32.0,34.0,36.0]}],"pp":[{"date":"2026-11-18","n":1,"avg":88.0,"rng":5.0,"zlt":13.42,"zst":3.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[89.0,85.0,90.0,88.0,85.0]},{"date":"2026-11-19","n":1,"avg":88.75,"rng":6.0,"zlt":11.99,"zst":2.42,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[85.0,90.0,89.0,91.0,85.0]},{"date":"2026-11-21","n":1,"avg":88.5,"rng":6.0,"zlt":12.47,"zst":2.52,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,85.0,91.0,88.0,85.0]},{"date":"2026-11-23","n":1,"avg":89.5,"rng":3.0,"zlt":10.55,"zst":4.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,90.0,89.0,88.0,91.0]},{"date":"2026-11-24","n":1,"avg":88.0,"rng":5.0,"zlt":13.42,"zst":3.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,85.0,89.0,90.0,88.0]},{"date":"2026-11-25","n":1,"avg":88.5,"rng":6.0,"zlt":12.47,"zst":2.52,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,90.0,85.0,91.0,88.0]},{"date":"2026-11-26","n":1,"avg":87.67,"rng":5.0,"zlt":14.06,"zst":3.41,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,85.0,88.0,90.0,88.0]},{"date":"2026-11-27","n":1,"avg":87.67,"rng":5.0,"zlt":14.06,"zst":3.41,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,85.0,90.0,88.0]},{"date":"2026-11-28","n":1,"avg":89.0,"rng":2.0,"zlt":11.51,"zst":6.98,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,89.0,88.0,90.0]},{"date":"2026-12-01","n":1,"avg":88.4,"rng":5.0,"zlt":12.66,"zst":3.07,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,85.0,89.0,90.0]},{"date":"2026-12-02","n":1,"avg":88.0,"rng":5.0,"zlt":13.42,"zst":3.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,90.0,89.0,85.0,88.0]},{"date":"2026-12-03","n":1,"avg":88.0,"rng":5.0,"zlt":13.42,"zst":3.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,89.0,85.0,88.0]},{"date":"2026-12-04","n":1,"avg":88.4,"rng":5.0,"zlt":12.66,"zst":3.07,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[89.0,90.0,88.0,90.0,85.0]},{"date":"2026-12-05","n":1,"avg":88.2,"rng":5.0,"zlt":13.04,"zst":3.16,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,85.0,89.0,89.0]},{"date":"2026-12-07","n":1,"avg":87.4,"rng":5.0,"zlt":14.58,"zst":3.54,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,85.0,88.0,89.0,85.0]},{"date":"2026-12-08","n":1,"avg":88.4,"rng":5.0,"zlt":12.66,"zst":3.07,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,85.0,89.0,90.0]},{"date":"2026-12-09","n":1,"avg":88.0,"rng":5.0,"zlt":13.42,"zst":3.26,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,85.0,90.0,89.0,88.0]},{"date":"2026-12-10","n":1,"avg":88.4,"rng":5.0,"zlt":12.66,"zst":3.07,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,90.0,87.0,91.0,86.0]},{"date":"2026-12-11","n":1,"avg":87.0,"rng":4.0,"zlt":15.34,"zst":4.65,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[89.0,85.0,86.0,88.0,87.0]},{"date":"2026-12-12","n":1,"avg":88.2,"rng":5.0,"zlt":13.04,"zst":3.16,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[88.0,85.0,90.0,88.0,90.0]},{"date":"2026-12-13","n":1,"avg":89.0,"rng":2.0,"zlt":11.51,"zst":6.98,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,89.0,90.0,88.0]},{"date":"2026-12-14","n":1,"avg":88.0,"rng":6.0,"zlt":13.42,"zst":2.71,"j":"OK","usl":95.0,"lsl":75.0,"ucl":90.0,"lcl":80.0,"tgt":85.0,"x":[90.0,88.0,86.0,91.0,85.0]}],"oven":[{"date":"2026-11-18","n":5,"temp":52.220000000000006,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-19","n":5,"temp":51.839999999999996,"time":129.8,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-21","n":5,"temp":51.9,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-23","n":5,"temp":51.839999999999996,"time":129.6,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-24","n":5,"temp":51.839999999999996,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-25","n":5,"temp":51.720000000000006,"time":129.2,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-26","n":5,"temp":51.42,"time":129.6,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-27","n":5,"temp":51.56,"time":129.2,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-11-28","n":5,"temp":51.739999999999995,"time":129.8,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-01","n":5,"temp":51.620000000000005,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-02","n":5,"temp":51.64,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-03","n":5,"temp":51.42,"time":129.6,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-04","n":5,"temp":52.08,"time":129.2,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-05","n":5,"temp":51.58,"time":129.0,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-07","n":5,"temp":51.94,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-08","n":5,"temp":51.879999999999995,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-09","n":5,"temp":52.08,"time":129.6,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-10","n":1,"temp":52.2,"time":130.0,"speed":3.5,"j":["OK"]},{"date":"2026-12-11","n":1,"temp":53.0,"time":129.0,"speed":3.5,"j":["OK"]},{"date":"2026-12-12","n":5,"temp":51.64,"time":129.2,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-13","n":5,"temp":51.620000000000005,"time":129.2,"speed":3.5,"j":["OK","OK","OK","OK","OK"]},{"date":"2026-12-14","n":5,"temp":51.58,"time":129.4,"speed":3.5,"j":["OK","OK","OK","OK","OK"]}],"fproof":{"dates":["2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14"],"rows":[{"no":1,"name":"Bellow Fixing","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":2,"name":"Capacitor Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":3,"name":"Power Cord Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":4,"name":"Wash Motor Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":5,"name":"Spin Motor Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":6,"name":"Continuity Inspection","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":7,"name":"Panel & WIP Label Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":8,"name":"Non-thinQ Label Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":9,"name":"WIP Label & Sr.No. Barcode Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":10,"name":"Door Switch Inspection","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":11,"name":"HV Testing","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":12,"name":"EC Testing","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}},{"no":13,"name":"Box Barcode Matching","res":{"2026-12-08":"OK","2026-12-09":"OK","2026-12-10":"OK","2026-12-11":"OK","2026-12-12":"OK","2026-12-13":"OK","2026-12-14":"OK"}}]},"ovenraw":[{"date":"2026-12-04","t":"13:00~15:00","temp":"51.8","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-04","t":"15:00~17:00","temp":"52.5","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-04","t":"17:00~19:00","temp":"52.4","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-05","t":"09:00~11:00","temp":"51.5","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-05","t":"11:00~13:00","temp":"51.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-05","t":"13:00~15:00","temp":"51.8","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-05","t":"15:00~17:00","temp":"51.7","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-05","t":"17:00~19:00","temp":"51.3","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-07","t":"09:00~11:00","temp":"51.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-07","t":"11:00~13:00","temp":"52.3","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-07","t":"13:00~15:00","temp":"51.8","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-07","t":"15:00~17:00","temp":"52.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-07","t":"17:00~19:00","temp":"51.4","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-08","t":"09:00~11:00","temp":"52.4","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-08","t":"11:00~13:00","temp":"51.8","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-08","t":"13:00~15:00","temp":"51.4","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-08","t":"15:00~17:00","temp":"51.7","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-08","t":"17:00~19:00","temp":"52.1","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-09","t":"09:00~11:00","temp":"52.1","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-09","t":"11:00~13:00","temp":"51.5","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-09","t":"13:00~15:00","temp":"52.4","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-09","t":"15:00~17:00","temp":"51.6","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-09","t":"17:00~19:00","temp":"52.8","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-10","t":"17:00~19:00","temp":"52.2","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-11","t":"15:00~17:00","temp":"53","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-12","t":"09:00~11:00","temp":"51.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-12","t":"11:00~13:00","temp":"51.5","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-12","t":"13:00~15:00","temp":"51.4","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-12","t":"15:00~17:00","temp":"51.9","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-12","t":"17:00~19:00","temp":"51.8","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-13","t":"09:00~11:00","temp":"51.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-13","t":"11:00~13:00","temp":"51.3","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-13","t":"13:00~15:00","temp":"51.7","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-13","t":"15:00~17:00","temp":"51.8","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-13","t":"17:00~19:00","temp":"51.7","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-14","t":"09:00~11:00","temp":"51.7","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-14","t":"11:00~13:00","temp":"51.6","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-14","t":"13:00~15:00","temp":"51.4","time":"130","speed":"3.5","j":"OK"},{"date":"2026-12-14","t":"15:00~17:00","temp":"51.5","time":"129","speed":"3.5","j":"OK"},{"date":"2026-12-14","t":"17:00~19:00","temp":"51.7","time":"130","speed":"3.5","j":"OK"}],"asof":"2026-12-14","ovenspec":{"tmin":50,"tmax":60,"ttgt":55,"time_min":120,"speed_max":3.6}};
+</script>
+<script>
+let D=SNAP, MODE='snap', ROTATE=true, ROT_SEC=20, cur=0, timer=null;
+const qs=new URLSearchParams(location.search);
+if(qs.get('rotate')==='0')ROTATE=false;
+if(+qs.get('rotate')>4)ROT_SEC=+qs.get('rotate');
+
+const PAGES=[
+ {id:'coupling',nav:'Coupling',kind:'torque',key:'coupling',title:'Coupling Bolt Torque (60~70Kfg)',tag:'CTP',z:true,ymin:60,ymax:70,ticks:[60,65,70],good:'OK: Torque Tightened',near:'Near Limit: Check Tool & Bolt'},
+ {id:'coupling-data',nav:'Coupling Data',kind:'tdata',key:'coupling',title:'Coupling Bolt Torque - Data',tag:'CTP',sub:1},
+ {id:'wash-motor',nav:'Wash Motor',kind:'torque',key:'motor',title:'Wash Motor Torque (8~12Kgf)',tag:'Main',ymin:8,ymax:12,ticks:[8,9,10,11,12],good:'OK: Torque Tightened',near:'Near Limit: Check Tool & Bolt'},
+ {id:'wash-motor-data',nav:'Wash Motor Data',kind:'tdata',key:'motor',title:'Wash Motor Torque - Data',tag:'Main',sub:1},
+ {id:'pulsator',nav:'Pulsator',kind:'torque',key:'pulsator',title:'Pulsator Torque (25~40Kgf)',tag:'Main',ymin:25,ymax:40,ticks:[25,30,35,40],good:'OK: Torque Tightened',near:'Near Limit: Check Tool & Bolt'},
+ {id:'pulsator-data',nav:'Pulsator Data',kind:'tdata',key:'pulsator',title:'Pulsator Torque - Data',tag:'Main',sub:1},
+ {id:'dry-oven',nav:'Dry Oven',kind:'oven',title:'Dry Oven Temperature',tag:'Panel'},
+ {id:'dry-oven-data',nav:'Dry Oven Data',kind:'odata',title:'Dry Oven - Data',tag:'Panel',sub:1},
+ {id:'pp-band',nav:'PP Band',kind:'torque',key:'pp',title:'PP Band Tension (75~95mm at 10Kgf)',tag:'Main',ymin:75,ymax:95,ticks:[75,80,85,90,95],good:'BEST: Perfect Status.',near:'Near Limit: Check Band Tension'},
+ {id:'pp-band-data',nav:'PP Band Data',kind:'tdata',key:'pp',title:'PP Band Tension - Data',tag:'Main',sub:1},
+ {id:'fool-proofing',nav:'Fool Proofing Status',kind:'fp',title:'Fool-Proofing Validation Status',tag:''}
+];
+const ROT=PAGES.filter(p=>!p.sub);
+
+const md=d=>d.slice(5).replace('-','/');
+const f1=v=>v==null?'-':(+v).toFixed(1);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- chart (plain SVG, no external libs) ---------- */
+let gid=0;
+function line({w,h,labels,vals,ymin,ymax,ticks,refs=[],showVals=false,name,dp=1}){
+  const L=66,R=30,T=44,B=36,pw=w-L-R,ph=h-T-B,n=labels.length,st=pw/n,id='g'+(++gid);
+  const X=i=>L+st*(i+.5),Y=v=>T+ph*(1-(Math.min(Math.max(v,ymin),ymax)-ymin)/(ymax-ymin));
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22e04a" stop-opacity=".38"/><stop offset="1" stop-color="#22e04a" stop-opacity=".02"/></linearGradient></defs>`;
+  for(const t of ticks){const y=Y(t);s+=`<line x1="${L}" x2="${w-R}" y1="${y}" y2="${y}" stroke="#4a4c55" stroke-opacity=".55"/><text x="${L-12}" y="${y+6}" text-anchor="end" font-size="19" fill="#d5d8de">${t}</text>`}
+  for(const r of refs){const y=Y(r.v);s+=`<line x1="${L}" x2="${w-R}" y1="${y}" y2="${y}" stroke="${r.c}" stroke-width="2" stroke-dasharray="9 7" stroke-opacity=".85"/>`}
+  const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+  if(pts.length){
+    s+=`<path d="M${pts[0][0]},${T+ph} `+pts.map(p=>`L${p[0]},${p[1]}`).join(' ')+` L${pts[pts.length-1][0]},${T+ph} Z" fill="url(#${id})"/>`;
+    s+=`<path d="`+pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')+`" fill="none" stroke="#22e04a" stroke-width="3" stroke-linejoin="round"/>`;
+    if(showVals) vals.forEach((v,i)=>{if(v==null)return;const x=X(i),y=Y(v);s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${T+ph}" stroke="#22e04a" stroke-opacity=".25"/><circle cx="${x}" cy="${y}" r="4.5" fill="#22e04a"/><text x="${x}" y="${y-14}" text-anchor="middle" font-size="21" fill="#22e04a">${(+v).toFixed(dp)}</text>`});
+  }
+  labels.forEach((l,i)=>{s+=`<text x="${X(i)}" y="${h-10}" text-anchor="middle" font-size="17" fill="#e1e4e9">${md(l)}</text>`});
+  s+=`<line x1="${L}" x2="${w-R}" y1="${T+ph}" y2="${T+ph}" stroke="#cfd3dc"/>`;
+  if(name)s+=`<g transform="translate(${w/2-34},22)"><line x1="-4" x2="22" y1="0" y2="0" stroke="#22e04a" stroke-width="3"/><circle cx="9" cy="0" r="4.5" fill="#22e04a"/><text x="32" y="6" font-size="19" fill="#e1e4e9">${name}</text></g>`;
+  return s+'</svg>';
+}
+function niceTicks(max){let step=[0.5,1,2,5,10,20].find(s=>max/s<=4)||50;const t=[];for(let v=0;v<=max+1e-9;v+=step)t.push(+v.toFixed(2));if(t[t.length-1]<max)t.push(+(t[t.length-1]+step).toFixed(2));return t}
+
+/* ---------- status rules ---------- */
+function torqueStatus(p,last){
+  if(!last)return{c:'ng',i:'⛔',m:'No data'};
+  if(last.j==='NG'||(last.x||[]).some(v=>v!=null&&(v>last.usl||v<last.lsl)))return{c:'ng',i:'⛔',m:'NG: Out of Spec - Stop & Check'};
+  if((last.x||[]).some(v=>v!=null&&(v>=last.usl||v<=last.lsl)))return{c:'warn',i:'⚠️',m:p.near};
+  return{c:'',i:'✅',m:p.good};
+}
+function ovenStatus(rows){
+  const sp=D.ovenspec,bad=rows.some(r=>r.j==='NG'||+r.temp<sp.tmin||+r.temp>sp.tmax||+r.time<sp.time_min||+r.speed>sp.speed_max);
+  return bad?{c:'ng',i:'⛔',m:'NG: Check Oven Conditions'}:{c:'',i:'✅',m:'GOOD: All Conditions Stable. (양호: 모든 조건이 안정적임)'};
+}
+const AIBOX=`<svg width="84" height="84" viewBox="0 0 84 84"><rect x="6" y="6" width="72" height="72" rx="16" fill="none" stroke="#111" stroke-width="7"/><text x="30" y="52" font-size="34" font-weight="800" text-anchor="middle" fill="#111" font-family="Arial">AI</text><path d="M62 38 L66 50 L78 54 L66 58 L62 70 L58 58 L46 54 L58 50 Z" fill="#111"/></svg>`;
+const aiBar=s=>`<div class="ai"><div class="logo">${AIBOX}</div><div class="msg"><div class="t">AI Smart Analysis</div><div class="m ${s.c}"><span>${s.i}</span><span>${esc(s.m)}</span></div></div></div>`;
+const wrap=(p,inner)=>`<div class="hd"><h1>${esc(p.title)}</h1><span>${p.tag||''}</span></div><div class="bd">${inner}</div>`;
+
+/* ---------- pages ---------- */
+function drawTorque(p){
+  const s=D[p.key],labels=s.map(r=>r.date),last=s[s.length-1],W=1520;
+  const refs=[{v:last.ucl,c:'#f5b942'},{v:last.lcl,c:'#f5b942'},{v:last.tgt,c:'#4dd0e1'}];
+  const rmax=Math.max(...s.map(r=>r.rng||0)),rt=niceTicks(rmax*1.05);
+  let h=p.z?[212,212,212]:[296,296],html='';
+  html+=`<div class="ct">X-Bar</div><div class="card" style="--h:${h[0]}px">${line({w:W,h:h[0],labels,vals:s.map(r=>r.avg),ymin:p.ymin,ymax:p.ymax,ticks:p.ticks,refs,showVals:true,name:'Avg'})}</div>`;
+  html+=`<div class="ct">R-Bar</div><div class="card" style="--h:${h[1]}px">${line({w:W,h:h[1],labels,vals:s.map(r=>r.rng),ymin:0,ymax:rt[rt.length-1],ticks:rt,name:'Range'})}</div>`;
+  if(p.z)html+=`<div class="ct">Z Value</div><div class="card" style="--h:${h[2]}px">${line({w:W,h:h[2],labels,vals:s.map(r=>r.zlt),ymin:0,ymax:10,ticks:[0,5,10],refs:[{v:4.5,c:'#4dd0e1'}],name:'Zlt'})}</div>`;
+  return wrap(p,html+aiBar(torqueStatus(p,last)));
+}
+function drawOven(p){
+  const s=D.oven,labels=s.map(r=>r.date),W=1520,h=212;
+  const a=(t,ref,o)=>`<div class="ct">${t}</div><div class="card" style="--h:${h}px">${line(Object.assign({w:W,h,labels,showVals:true},o))}</div>`;
+  let html=a('Oven Temperature (55±5℃)',0,{vals:s.map(r=>r.temp),ymin:50,ymax:60,ticks:[50,52,54,56,58,60],refs:[{v:55,c:'#4dd0e1'}],name:'Temp'});
+  html+=a('Dry Time (120sec+)',0,{vals:s.map(r=>r.time),ymin:120,ymax:132,ticks:[120,125,130],refs:[{v:120,c:'#4dd0e1'}],name:'Time'});
+  html+=a('Conveyor Speed (≤3.6)',0,{vals:s.map(r=>r.speed),ymin:3,ymax:4,ticks:[3,3.5,4],refs:[{v:3.6,c:'#4dd0e1'}],name:'Speed'});
+  const lastd=s[s.length-1].date,rows=D.ovenraw.filter(r=>r.date===lastd);
+  return wrap(p,html+aiBar(ovenStatus(rows.length?rows:[{}])));
+}
+function drawTData(p){
+  const s=D[p.key].slice().reverse();
+  let t=`<table><tr><th class="l">Date</th><th>X1</th><th>X2</th><th>X3</th><th>X4</th><th>X5</th><th>Avg</th><th>Range</th><th>Zst</th><th>Zlt</th><th>Judgement</th></tr>`;
+  for(const r of s)t+=`<tr><td class="l">${r.date}</td>${r.x.map(v=>`<td>${f1(v)}</td>`).join('')}<td>${(r.avg??NaN).toFixed(2)}</td><td>${(r.rng??NaN).toFixed(2)}</td><td>${r.zst==null?'-':r.zst.toFixed(2)}</td><td>${r.zlt==null?'-':r.zlt.toFixed(2)}</td><td class="${r.j==='NG'?'ng':'ok'}">${r.j||'-'}</td></tr>`;
+  const last=D[p.key].slice(-1)[0];
+  return wrap(p,`<div class="tw">${t}</table></div>`);
+}
+function drawOData(p){
+  const s=D.ovenraw.slice().reverse().slice(0,22);
+  let t=`<table><tr><th class="l">Date</th><th>Check Time</th><th>Temp (℃)</th><th>Time (s)</th><th>Speed</th><th>Judgement</th></tr>`;
+  for(const r of s)t+=`<tr><td class="l">${r.date}</td><td>${r.t}</td><td>${r.temp}</td><td>${r.time}</td><td>${r.speed}</td><td class="${r.j==='NG'?'ng':'ok'}">${r.j||'-'}</td></tr>`;
+  return wrap(p,`<div class="tw">${t}</table></div>`);
+}
+function drawFP(p){
+  const fp=D.fproof,ds=fp.dates.slice().reverse();
+  let t=`<table><tr><th class="fpn">No</th><th class="l">FProof Process</th>${ds.map(d=>`<th>${md(d)}</th>`).join('')}</tr>`;
+  for(const r of fp.rows)t+=`<tr><td>${r.no}</td><td class="l">${esc(r.name)}</td>${ds.map(d=>{const v=r.res[d];return `<td class="${v==='OK'?'ok':v?'ng':'na'}">${v||'-'}</td>`}).join('')}</tr>`;
+  return wrap(p,`<div class="tw" style="margin-top:20px">${t}</table></div>`);
+}
+const DRAW={torque:drawTorque,oven:drawOven,tdata:drawTData,odata:drawOData,fp:drawFP};
+
+function render(){
+  const p=PAGES[cur];
+  document.getElementById('page').innerHTML=DRAW[p.kind](p);
+  document.getElementById('nav').innerHTML=
+    `<div class="brand">Time Check_WM OEM<small>Quality control dashboard</small></div>`+
+    PAGES.map((q,i)=>`<button class="${i===cur?'on':''} ${q.sub?'sub':''}" data-i="${i}">${q.nav}</button>`).join('')+
+    `<div class="sp"></div><div id="clock"></div><div class="tools"><button id="rot" class="${ROTATE?'act':''}">${ROTATE?'Auto-rotate ON ('+ROT_SEC+'s)':'Auto-rotate OFF'}</button><button id="fs">Full screen</button></div>`;
+  document.querySelectorAll('#nav [data-i]').forEach(b=>b.onclick=()=>go(+b.dataset.i,true));
+  document.getElementById('rot').onclick=()=>{ROTATE=!ROTATE;sched();render()};
+  document.getElementById('fs').onclick=()=>{try{(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){}};
+  const asof=D.asof;
+  document.getElementById('ft').innerHTML=`<span class="pill ${MODE==='live'?'live':'snap'}">${MODE==='live'?'LIVE':'SNAPSHOT'}</span><span>Data as of ${asof} · Source: Time Check_WM OEM (Google Sheets)</span><span style="margin-left:auto">← → / ↑ ↓ : change page · R : auto-rotate</span>`;
+  tick();
+  try{history.replaceState(null,'','#'+p.id)}catch(e){}
+}
+function go(i,manual){cur=(i+PAGES.length)%PAGES.length;render();if(manual)sched()}
+function nextRot(d){let i=cur;do{i=(i+d+PAGES.length)%PAGES.length}while(PAGES[i].sub&&ROTATE);return i}
+function sched(){clearInterval(timer);if(ROTATE)timer=setInterval(()=>{const q=ROT.indexOf(PAGES[cur]);go(PAGES.indexOf(ROT[(q+1)%ROT.length]))},ROT_SEC*1000)}
+function tick(){const e=document.getElementById('clock');if(!e)return;const n=new Date(),p=x=>String(x).padStart(2,'0');e.innerHTML=`${p(n.getHours())}:${p(n.getMinutes())}<small>${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}</small>`}
+setInterval(tick,15000);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){go(nextRot(1),true)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){go(nextRot(-1),true)}
+  else if(e.key==='r'||e.key==='R'){ROTATE=!ROTATE;sched();render()}
+  else if(e.key==='f'||e.key==='F'){document.getElementById('fs').click()}
+});
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* ---------- optional live sync from Google Sheets (falls back to the snapshot above) ---------- */
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
+function ymd(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return`${m[1]}-${m[2]}-${m[3]}`;m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:''}
+const num=x=>{const v=parseFloat(x);return isNaN(v)?null:v};
+function windowDates(ds){const u=[...new Set(ds)].sort(),mx=new Date(u[u.length-1]+'T00:00:00Z');const lo=new Date(mx-26*864e5).toISOString().slice(0,10);return u.filter(d=>d>=lo)}
+async function csvOf(sheet){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`,{cache:'no-store'});if(!r.ok)throw new Error('http');const t=await r.text();if(t.trim().startsWith('<'))throw new Error('login');const v=parseCSV(t),h=v[0].map(x=>x.trim());return v.slice(1).map(a=>Object.fromEntries(h.map((k,i)=>[k,a[i]||''])))}
+function groupBy(rows,key){const m={};for(const r of rows){const d=ymd(r[key]);if(d)(m[d]=m[d]||[]).push(r)}return m}
+async function liveLoad(){
+  const out={};
+  for(const [k,sheet] of [['coupling','Coupling Torque'],['motor','Motor Screwing'],['pulsator','Pulsator'],['pp','PP Band']]){
+    const g=groupBy(await csvOf(sheet),'Date');
+    out[k]=windowDates(Object.keys(g)).map(d=>{const r=g[d][g[d].length-1];return{date:d,n:g[d].length,avg:num(r.Avg),rng:num(r.Range),zlt:num(r.Zlt),zst:num(r.Zst),j:r.Judgement,usl:num(r.USL),lsl:num(r.LSL),ucl:num(r.UCL),lcl:num(r.LCL),tgt:num(r.Target),x:[1,2,3,4,5].map(i=>num(r['X'+i]))}});
+  }
+  const orows=(await csvOf('Dry Oven')).map(r=>Object.assign(r,{_d:ymd(r.Date)})).filter(r=>r._d);
+  const og={};orows.forEach(r=>(og[r._d]=og[r._d]||[]).push(r));
+  const av=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null,col=(rs,k)=>rs.map(r=>num(r[k])).filter(v=>v!=null);
+  out.oven=windowDates(Object.keys(og)).map(d=>({date:d,temp:av(col(og[d],'Temp')),time:av(col(og[d],'Time')),speed:av(col(og[d],'Speed'))}));
+  orows.sort((a,b)=>(a._d+a['Check Time']).localeCompare(b._d+b['Check Time']));
+  out.ovenraw=orows.slice(-40).map(r=>({date:r._d,t:r['Check Time'],temp:r.Temp,time:r.Time,speed:r.Speed,j:r.Judgement}));
+  out.ovenspec=SNAP.ovenspec;
+  const fr=(await csvOf('FProof data')).map(r=>Object.assign(r,{_d:ymd(r.Date)})).filter(r=>r._d&&r.No);
+  const fd=[...new Set(fr.map(r=>r._d))].sort().slice(-7),pm={};
+  fr.filter(r=>fd.includes(r._d)).forEach(r=>{const k=+r.No;(pm[k]=pm[k]||{no:k,name:r['FProof Process'],res:{}}).res[r._d]=r.Judgement});
+  out.fproof={dates:fd,rows:Object.values(pm).sort((a,b)=>a.no-b.no)};
+  out.asof=out.coupling[out.coupling.length-1].date;
+  return out;
+}
+async function refresh(){try{D=await liveLoad();MODE='live';render()}catch(e){/* sheet is private or blocked: keep the embedded snapshot */}}
+const h0=(location.hash||'').slice(1),i0=PAGES.findIndex(p=>p.id===h0);if(i0>=0)cur=i0;
+addEventListener('hashchange',()=>{const j=PAGES.findIndex(p=>p.id===location.hash.slice(1));if(j>=0&&j!==cur){cur=j;render()}});
+render();sched();refresh();setInterval(refresh,10*60*1000);
+</script>
+</body>
+</html>
